@@ -1,0 +1,17 @@
+# Perfil de Ollama "lfm3-rustfox" — LFM3 1.7B ajustado a i5-7400 / 12 GB RAM.
+# Hereda plantilla de chat y parámetros por defecto del modelo base.
+FROM lfm3:1.7b
+
+# Contexto moderado (~8K tokens). El modelo soporta mucho más, pero cada token
+# de contexto cuesta RAM de KV-cache.
+PARAMETER num_ctx 8192
+
+# Longitud máxima de cada respuesta.
+PARAMETER num_predict 1024
+
+# Inferencia solo por CPU: la GTX 750 Ti tiene 2 GB de VRAM y arquitectura
+# Maxwell antigua; forzar CPU evita fallos de VRAM y el reparto CPU/GPU.
+PARAMETER num_gpu 0
+
+# El i5-7400 tiene 4 núcleos / 4 hilos.
+PARAMETER num_thread 4

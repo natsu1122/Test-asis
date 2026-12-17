@@ -1,0 +1,76 @@
+# ─────────────────────────────────────────────────────────────────────────
+# RustFox + LFM3 1.7B (Ollama) — plantilla de configuración
+# Todos los campos fueron verificados contra src/config.rs de RustFox v1.0.10.
+# Esta plantilla NO contiene secretos. El instalador reemplaza los marcadores entre dobles llaves.
+# El token de Telegram se escribe en texto plano solo hasta el primer arranque:
+# RustFox lo mueve al Administrador de credenciales de Windows y lo borra de este archivo.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Proveedor activo (clave de nivel raíz: debe ir antes de cualquier [tabla]).
+default_provider = "ollama"
+
+# ── Telegram: un único bot, solo tu cuenta ───────────────────────────────
+# id = "default" es el id que usa también el portal web, por eso la lista
+# blanca de herramientas se aplica a los dos canales.
+[[bots]]
+id = "default"
+bot_token = "{{BOT_TOKEN}}"
+allowed_user_ids = [{{USER_ID}}]
+persona = "main"
+# Lista blanca MÍNIMA (perfil asistente): memoria y recordatorios. Cada herramienta añade ~800
+# caracteres al prompt y el modelo tiene solo 8K de contexto; con muchas herramientas se satura.
+# Fuera a propósito: execute_command, archivos, agentes, skills y autoedición.
+tools = [
+  "remember", "recall", "search_memory",
+  "schedule_task", "list_scheduled_tasks", "cancel_scheduled_task",
+]
+
+# ── Modelo local vía Ollama (API compatible con OpenAI) ──────────────────
+[[provider]]
+name = "ollama"
+type = "ollama"
+base_url = "http://127.0.0.1:11434/v1"
+model = "lfm3-rustfox"
+max_tokens = 1024
+context_window = 8192
+discover_models = false
+
+# ── Embeddings locales para búsqueda semántica (RAG) ─────────────────────
+# api_key es obligatorio en el esquema; Ollama lo ignora.
+[embedding]
+api_key = "ollama"
+base_url = "http://127.0.0.1:11434/v1"
+model = "nomic-embed-text"
+dimensions = {{EMBED_DIMS}}
+
+[general]
+home = '{{HOME_DIR}}'
+timezone = "{{TIMEZONE}}"
+
+[sandbox]
+# En Windows, "sandbox" hace que execute_command se RECHACE (falla cerrado).
+# "trusted" ejecutaría comandos de cmd.exe sin confinar ni pedir aprobación.
+mode = "sandbox"
+
+[memory]
+# Contexto de 8K: menos mensajes crudos y menos recuerdos recuperados por turno.
+max_raw_messages = 20
+rag_limit = 3
+
+[agent]
+max_iterations = 10
+llm_request_timeout_secs = 300
+
+[learning]
+# Evita llamadas extra al modelo para extraer skills automáticamente.
+skill_extraction_enabled = false
+
+[voice]
+enabled = false
+
+# ── Portal web: SOLO loopback ────────────────────────────────────────────
+[portal]
+enabled = true
+port = 8090
+bind = "127.0.0.1"
+token_sha256 = "{{PORTAL_SHA256}}"
